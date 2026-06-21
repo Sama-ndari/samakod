@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="SAMAKOD — turn any URL into a scannable QR PNG." />
+    <title>SAMAKOD</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="brand">
+        <p class="eyebrow">Instant QR</p>
+        <h1 class="logo" aria-label="SAMAKOD">
+          <span class="logo-sama">SAMA</span><span class="logo-kod">KOD</span>
+        </h1>
+        <p class="subtitle">Paste a link. Get a crisp, scannable PNG.</p>
+      </header>
+
+      <section class="panel" aria-labelledby="url-label">
+        <label class="label" id="url-label" for="url-input">Destination URL</label>
+        <div class="input-wrap">
+          <input
+            id="url-input"
+            class="input"
+            type="url"
+            inputmode="url"
+            spellcheck="false"
+            placeholder="https://example.com"
+            aria-describedby="hint"
+          />
+        </div>
+        <p id="hint" class="hint" aria-live="polite"></p>
+
+        <div class="preview-frame">
+          <canvas id="qr-canvas" width="492" height="492" aria-label="SAMAKOD QR preview"></canvas>
+        </div>
+
+        <ul class="specs" aria-label="QR settings">
+          <li>EC-M</li>
+          <li>Border 4</li>
+          <li>PNG export</li>
+        </ul>
+
+        <div class="actions">
+          <button type="button" id="btn-generate" class="btn btn-primary">Generate</button>
+          <button type="button" id="btn-download" class="btn btn-secondary" disabled>
+            Download PNG
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/qrcode-generator.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
