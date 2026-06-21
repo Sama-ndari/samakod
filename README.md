@@ -22,7 +22,7 @@ npx serve .
 # → http://localhost:3000
 ```
 
-Default URL is `https://samandari.dev`.
+Default URL is `https://www.samandari.dev`.
 
 ## GitHub Pages
 

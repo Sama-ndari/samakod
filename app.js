@@ -1,4 +1,4 @@
-const DEFAULT_URL = 'https://samandari.dev';
+const DEFAULT_URL = 'https://www.samandari.dev';
 const BOX_SIZE = 12;
 const BORDER = 4;
 
