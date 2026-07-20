@@ -3,31 +3,60 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="SAMAKOD — turn any URL into a scannable QR PNG." />
+    <meta name="description" content="SAMAKOD — turn any text or URL into a scannable QR PNG." />
     <title>SAMAKOD</title>
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <button type="button" id="btn-theme" class="theme-toggle" aria-label="Toggle dark mode">
+      <svg
+        class="icon-moon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </svg>
+      <svg
+        class="icon-sun"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="5" />
+        <path
+          d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+        />
+      </svg>
+    </button>
+
     <main class="shell">
       <header class="brand">
         <p class="eyebrow">Instant QR</p>
         <h1 class="logo" aria-label="SAMAKOD">
           <span class="logo-sama">SAMA</span><span class="logo-kod">KOD</span>
         </h1>
-        <p class="subtitle">Paste a link. Get a crisp, scannable PNG.</p>
+        <p class="subtitle">Paste a link or any text. Get a crisp, scannable PNG.</p>
       </header>
 
-      <section class="panel" aria-labelledby="url-label">
-        <label class="label" id="url-label" for="url-input">Destination URL</label>
+      <section class="panel" aria-labelledby="content-label">
+        <label class="label" id="content-label" for="content-input">Text or URL</label>
         <div class="input-wrap">
           <input
-            id="url-input"
+            id="content-input"
             class="input"
-            type="url"
-            inputmode="url"
+            type="text"
             spellcheck="false"
-            placeholder="https://example.com"
+            placeholder="https://example.com or any text"
             aria-describedby="hint"
           />
         </div>

@@ -1,37 +1,112 @@
-const DEFAULT_URL = 'https://www.samandari.dev';
+const DEFAULT_CONTENT = 'https://www.samandari.dev';
 const BOX_SIZE = 12;
 const BORDER = 4;
+const THEME_KEY = 'samakod-theme';
 
-const urlInput = document.getElementById('url-input');
+const DOMAIN_PATTERN =
+  /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z][a-z0-9-]*)+(\/[\w\-./?#%&+=]*)?$/i;
+const OTHER_SCHEME_PATTERN = /^[a-z][a-z0-9+.-]*:\/\//i;
+
+const btnTheme = document.getElementById('btn-theme');
+const contentInput = document.getElementById('content-input');
 const hintEl = document.getElementById('hint');
 const canvas = document.getElementById('qr-canvas');
 const btnGenerate = document.getElementById('btn-generate');
 const btnDownload = document.getElementById('btn-download');
 
 /**
- * @param {string} value
- * @returns {string}
+ * @returns {string|null}
  */
-function normalizeUrl(value) {
-  const trimmed = value.trim();
-  if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
+function readStoredTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * @param {string} theme
+ */
+function storeTheme(theme) {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Storage unavailable (e.g. private mode); theme still applies for this session.
+  }
+}
+
+/**
+ * @param {string} theme
+ */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+}
+
+/** Applies the stored theme, falling back to the system preference. */
+function initTheme() {
+  const stored = readStoredTheme();
+  if (stored === 'light' || stored === 'dark') {
+    applyTheme(stored);
+    return;
+  }
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(prefersDark ? 'dark' : 'light');
+}
+
+/** Switches between light and dark and remembers the choice. */
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  storeTheme(next);
 }
 
 /**
  * @param {string} value
  * @returns {boolean}
  */
-function isValidUrl(value) {
-  const normalized = normalizeUrl(value);
-  if (!normalized) return false;
+function looksLikeDomain(value) {
+  if (/\s/.test(value) || !value.includes('.')) return false;
+  return DOMAIN_PATTERN.test(value);
+}
+
+/**
+ * @param {string} value
+ * @returns {boolean}
+ */
+function isValidHttpUrl(value) {
   try {
-    const parsed = new URL(normalized);
+    const parsed = new URL(value);
     return parsed.protocol === 'http:' || parsed.protocol === 'https:';
   } catch {
     return false;
   }
+}
+
+/**
+ * Normalizes user input: validates http(s) URLs, auto-prefixes bare domains,
+ * passes through plain text, numbers, and other schemes (tel:, mailto:, etc.).
+ * @param {string} value
+ * @returns {string|null}
+ */
+function prepareContent(value) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return isValidHttpUrl(trimmed) ? trimmed : null;
+  }
+
+  if (OTHER_SCHEME_PATTERN.test(trimmed)) {
+    return trimmed;
+  }
+
+  if (looksLikeDomain(trimmed)) {
+    const withScheme = `https://${trimmed}`;
+    return isValidHttpUrl(withScheme) ? withScheme : trimmed;
+  }
+
+  return trimmed;
 }
 
 /**
@@ -46,28 +121,27 @@ function setHint(message, isError = false) {
 /**
  * @returns {Promise<string>}
  */
-function getUrlForQr() {
-  const value = urlInput.value.trim();
-  if (!isValidUrl(value)) {
-    setHint('Enter a valid http(s) URL.', true);
+function getContentForQr() {
+  const content = prepareContent(contentInput.value);
+  if (!content) {
+    setHint('Enter text or a valid URL.', true);
     btnDownload.disabled = true;
-    return Promise.reject(new Error('Invalid URL'));
+    return Promise.reject(new Error('Invalid content'));
   }
-  const url = normalizeUrl(value);
-  setHint(`Ready: ${url}`);
-  return Promise.resolve(url);
+  setHint(`Ready: ${content}`);
+  return Promise.resolve(content);
 }
 
 /**
- * @param {string} url
+ * @param {string} content
  */
-function renderQr(url) {
+function renderQr(content) {
   if (typeof qrcode !== 'function') {
     throw new Error('QR library failed to load');
   }
 
   const qr = qrcode(0, 'M');
-  qr.addData(url);
+  qr.addData(content);
   qr.make();
 
   const moduleCount = qr.getModuleCount();
@@ -101,8 +175,8 @@ function renderQr(url) {
 
 async function generate() {
   try {
-    const url = await getUrlForQr();
-    renderQr(url);
+    const content = await getContentForQr();
+    renderQr(content);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Could not generate QR code.';
     setHint(message, true);
@@ -121,11 +195,13 @@ function downloadPng() {
   }, 'image/png');
 }
 
-urlInput.value = DEFAULT_URL;
+contentInput.value = DEFAULT_CONTENT;
+btnTheme.addEventListener('click', toggleTheme);
 btnGenerate.addEventListener('click', generate);
 btnDownload.addEventListener('click', downloadPng);
-urlInput.addEventListener('keydown', (event) => {
+contentInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') generate();
 });
 
+initTheme();
 generate();

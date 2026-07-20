@@ -1,15 +1,16 @@
 # SAMAKOD
 
-Minimal URL → QR PNG generator. Paste a link, get a scannable code. No backend, no build step.
+Minimal text or URL → QR PNG generator. Paste any content, get a scannable code. No backend, no build step.
 
 **Live:** [sama-ndari.github.io/samakod](https://sama-ndari.github.io/samakod/)
 
 ## Features
 
-- Paste any `http(s)` URL
+- Paste any text, number, or `http(s)` URL (bare domains auto-prefixed with `https://`)
 - QR with error correction **M**, quiet zone **4**, crisp black/white modules
 - Preview on canvas
 - Download as `samakod-qrcode.png`
+- Light/dark theme toggle — follows system preference, remembers your choice
 - Works offline (`file://` or GitHub Pages)
 - Zero dependencies at runtime — vendored QR library included
 
