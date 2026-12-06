@@ -54,11 +54,57 @@ function initTheme() {
   applyTheme(prefersDark ? 'dark' : 'light');
 }
 
-/** Switches between light and dark and remembers the choice. */
+/**
+ * Switches between light and dark and remembers the choice.
+ *
+ * The swap is wrapped in a View Transition and revealed as a circle growing
+ * out of the toggle button — the same treatment as Sama Apps. Browsers without
+ * `startViewTransition`, and anyone who asked for reduced motion, get the
+ * instant swap instead.
+ */
 function toggleTheme() {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
-  storeTheme(next);
+  const apply = () => {
+    applyTheme(next);
+    storeTheme(next);
+  };
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduceMotion || !btnTheme) {
+    apply();
+    return;
+  }
+
+  const rect = btnTheme.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  // Radius out to the farthest corner, so the circle covers the whole page.
+  const radius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y),
+  );
+
+  document
+    .startViewTransition(apply)
+    .ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 550,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      );
+    })
+    .catch(() => {
+      // A transition can be skipped (another one started, tab hidden); the
+      // theme itself has already been applied by then.
+    });
 }
 
 /**

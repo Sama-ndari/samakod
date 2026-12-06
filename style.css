@@ -17,6 +17,7 @@
   --shadow-lift-deep: light-dark(rgb(17 17 17 / 0.12), rgb(0 0 0 / 0.6));
   --shadow: 0 1px 2px var(--shadow-soft), 0 8px 24px var(--shadow-deep);
   --shadow-lift: 0 2px 4px var(--shadow-lift-soft), 0 14px 34px var(--shadow-lift-deep);
+  --theme-transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :root[data-theme='light'] {
@@ -44,6 +45,45 @@ body {
   background-image: radial-gradient(var(--bg-dots) 1px, transparent 1px);
   background-size: 22px 22px;
   color: var(--text);
+  transition: background-color var(--theme-transition),
+    color var(--theme-transition);
+}
+
+/* Theme switch: everything that carries a themed colour fades together, so
+   flipping light/dark reads as one movement rather than each panel, border and
+   label snapping on its own. Only colours are listed — animating `all` here
+   would also catch layout properties and make the toggle feel sluggish. */
+.shell,
+.panel,
+.specs li,
+.scan-frame,
+.scan-output,
+.scan-result {
+  transition: background-color var(--theme-transition),
+    border-color var(--theme-transition), color var(--theme-transition),
+    box-shadow var(--theme-transition);
+}
+
+/* Theme switch: the circular reveal is driven from app.js via WAAPI, so the
+   default cross-fade is turned off to keep the two from fighting. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Respect a reduced-motion preference: the colours still change, instantly. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --theme-transition: 0s;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .shell {
@@ -83,7 +123,8 @@ body {
   color: var(--text);
   cursor: pointer;
   box-shadow: var(--shadow);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color var(--theme-transition),
+    background-color var(--theme-transition);
 }
 
 .theme-toggle:hover {
@@ -184,7 +225,8 @@ body {
   color: var(--text);
   font: inherit;
   font-size: 0.92rem;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color var(--theme-transition),
+    background-color var(--theme-transition);
 }
 
 .input::placeholder {
@@ -224,7 +266,7 @@ body {
   border: 1px dashed var(--border);
   border-radius: 12px;
   background: var(--surface-alt);
-  transition: border-color 0.2s ease;
+  transition: border-color var(--theme-transition);
 }
 
 .preview-frame:hover {
@@ -273,8 +315,9 @@ body {
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
-    box-shadow 0.15s ease, transform 0.1s ease;
+  transition: background-color var(--theme-transition),
+    border-color var(--theme-transition), box-shadow var(--theme-transition),
+    transform 0.1s ease;
 }
 
 .btn:disabled {
@@ -310,4 +353,111 @@ body {
 .btn:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* ===== SCANNER ===== */
+
+/* `.btn` only styles the box; a <label> and an <a> used as buttons still need
+   the centring a <button> gets for free. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  padding-inline: 1rem;
+}
+
+/* Any author `display` beats the browser's `[hidden] { display: none }`, so
+   the rules above would have kept the camera frame, the result card and the
+   Stop button on screen permanently. Restore it for this panel. */
+[hidden] {
+  display: none !important;
+}
+
+.scan-frame {
+  position: relative;
+  margin: 1.2rem 0 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--surface-alt);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+}
+
+.scan-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+/* Aiming guide: a dimmed overlay with a square cut out of the middle. */
+.scan-reticle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 16%;
+  background: rgb(0 0 0 / 0.38);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* No second border: this sits inside the panel, so it reads as a block of it
+   rather than a card within a card. */
+.scan-result {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.scan-output {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  /* A scanned value can be a long URL or arbitrary text: wrap it rather than
+     let it stretch the panel. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-height: 7rem;
+  overflow-y: auto;
+}
+
+.scan-output--link {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.scan-result .btn {
+  width: 100%;
+}
+
+/* Copy and Open sit side by side under the value once there is room. */
+@media (min-width: 420px) {
+  .scan-result {
+    grid-template-columns: 1fr 1fr;
+  }
+  .scan-output {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .scan-frame {
+    aspect-ratio: 3 / 4;
+  }
 }

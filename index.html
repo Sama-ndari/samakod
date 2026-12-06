@@ -79,9 +79,36 @@
           </button>
         </div>
       </section>
+
+      <section class="panel" aria-labelledby="scan-label">
+        <label class="label" id="scan-label">Scan a QR code</label>
+        <p class="hint">Point your camera at a code, or pick an image.</p>
+
+        <div class="scan-frame" id="scan-frame" hidden>
+          <video id="scan-video" playsinline muted></video>
+          <div class="scan-reticle" aria-hidden="true"></div>
+        </div>
+
+        <p id="scan-status" class="hint" aria-live="polite"></p>
+
+        <div class="scan-result" id="scan-result" hidden>
+          <output id="scan-output" class="scan-output"></output>
+          <button type="button" id="btn-copy" class="btn btn-primary">Copy link</button>
+          <a id="scan-open" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Open</a>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="btn-scan" class="btn btn-primary">Scan</button>
+          <button type="button" id="btn-scan-stop" class="btn btn-secondary" hidden>Stop</button>
+          <label for="scan-file" class="btn btn-secondary">From image</label>
+          <input id="scan-file" type="file" accept="image/*" hidden />
+        </div>
+      </section>
     </main>
 
     <script src="js/qrcode-generator.js"></script>
+    <script src="js/jsQR.js"></script>
     <script src="app.js"></script>
+    <script src="js/scanner.js"></script>
   </body>
 </html>
